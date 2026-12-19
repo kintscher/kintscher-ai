@@ -1,0 +1,541 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+
+// Facts come from the Fusepad portfolio kit (README, games.json). Keep them in step with it.
+const stats = [
+  { value: '11.7 min', label: 'median build, prompt to playable' },
+  { value: '$1.75', label: 'median model cost per game' },
+  { value: '13 days', label: 'from idea to production' },
+  { value: '0.02%', label: 'errors in a 1,000-user load test' },
+];
+
+const steps = [
+  { n: '01', name: 'Direct', text: 'Claude reads the idea, picks a game type and adds one twist of its own. The prompt is checked before payment, so a refusal costs nothing.' },
+  { n: '02', name: 'Draw', text: 'An image model draws the sprite sheets and the cover.' },
+  { n: '03', name: 'Code', text: 'Claude writes the game on a shared Phaser kit that already handles controls, audio, missions and upgrades, so each build writes a game, not an engine.' },
+  { n: '04', name: 'Playtest', text: 'A robot plays the build in a headless browser on Cloudflare Browser Rendering and reports what it saw.' },
+  { n: '05', name: 'Fix', text: 'An improve pass fixes what the robot found. Then the game goes live.' },
+];
+
+const engineering = [
+  { k: 'Platform', v: 'React and TanStack Router on Vite, a Hono API on one Cloudflare Worker, D1 (SQLite, 17 migrations), R2 for games and media, Cloudflare Workflows for the long builds, rate limits and Turnstile.' },
+  { k: 'Sandbox', v: 'Every game runs in a sandboxed iframe with an opaque origin and a CSP that allows no network. AI-written code can’t reach the page, its cookies or a connected wallet.' },
+  { k: 'Cost guard', v: 'A loss guard pauses new builds when the last 24 hours of AI spend outrun revenue.' },
+  { k: 'Load', v: '1,000 users in 10 minutes at 0.02% errors and p95 ≤ 320 ms, on a test preview. A fan-out storm on D1, fixed with read leases: 105,000 requests, zero errors.' },
+  { k: 'Odd bug', v: 'Anthropic’s API refused calls from a Hong Kong edge with a 403, so one visitor there paused every build. The fix: pin the Worker’s placement to Frankfurt.' },
+  { k: 'Ops', v: 'A private dashboard with an admin tab, money tracking and Telegram alerts, bound straight to the production Worker.' },
+];
+
+// Six AI-built games with a gameplay clip each. Ids match public/fusepad/arcade/games.json.
+const featured = [
+  { id: 'ah4t3z8rdpdz', title: 'Knock It Off', minutes: 14.7, usd: 1.98 },
+  { id: '7nmwk8m4megx', title: 'Paper Bag Heist', minutes: 10.5, usd: 2.24 },
+  { id: 'v31-bonk-kaiju', title: 'Bonkzilla', minutes: 13.1, usd: 2.17 },
+  { id: 'wuv8ncg3g3m8', title: 'T-Pose Airlines', minutes: 10.9, usd: 1.77 },
+  { id: '3pctfxez6nup', title: 'Clip Cat Orbit', minutes: 8.5, usd: 1.71 },
+  { id: 'g2kg8nh48n6y', title: 'Root Canal Zilla', minutes: 9.9, usd: 1.57 },
+];
+---
+
+<Layout
+  title="Fusepad - an AI game builder, by Yannik Kintscher"
+  description="One prompt in, a playable mobile game out in about ten minutes. A case study of Fusepad, built and run solo on Cloudflare Workers with Claude."
+  path="/fusepad"
+>
+  <article class="case">
+    <p class="meta">
+      <span class="dot" aria-hidden="true"></span>
+      <span>FILE&nbsp;/&nbsp;fusepad</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>OCT–DEC 2026</span>
+    </p>
+
+    <header class="case-head">
+      <h1 class="case-title">
+        <span class="line"><span class="line-inner">One prompt.</span></span>
+        <span class="line"><span class="line-inner"><em>One playable game.</em></span></span>
+      </h1>
+      <p class="case-dek">
+        <span class="line-inner">Fusepad, an AI game builder I built and ran solo for two months. Type an idea; about ten minutes later there’s a mobile game to play.</span>
+      </p>
+      <p class="case-links">
+        <a href="/fusepad/arcade/">play the games <span aria-hidden="true">→</span></a>
+      </p>
+    </header>
+
+    <dl class="stats" aria-label="Fusepad in numbers">
+      {stats.map((s) => (
+        <div class="stat">
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <section class="block" aria-labelledby="what-h">
+      <header class="block-head">
+        <span class="dot" aria-hidden="true"></span>
+        <h2 id="what-h" class="block-kicker">§&nbsp;What it was</h2>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="block-meta">22 oct – 18 dec 2026</span>
+      </header>
+      <div class="prose">
+        <p>
+          Fusepad turned one sentence into a playable mobile game. A coin community typed a crazy idea,
+          watched the build come together and played it minutes later. Then they could launch their coin on
+          Solana’s pump.fun with the game as its home.
+        </p>
+        <p>
+          I built it alone, with Claude Code as my pair programmer: idea on 9 October, in production 13 days
+          later. About 24,500 lines of app code, 792 commits and roughly 100 merged pull requests.
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="pipe-h">
+      <header class="block-head">
+        <span class="dot" aria-hidden="true"></span>
+        <h2 id="pipe-h" class="block-kicker">§&nbsp;The pipeline</h2>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="block-meta">prompt to playable, in five steps</span>
+      </header>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="step">
+            <span class="step-n">{s.n}</span>
+            <span class="step-name"><em>{s.name}</em></span>
+            <p class="step-text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="caption">Median on production: 11.7 minutes and $1.75 of model calls per game, across 17 custom builds.</p>
+    </section>
+
+    <section class="block" aria-labelledby="eng-h">
+      <header class="block-head">
+        <span class="dot" aria-hidden="true"></span>
+        <h2 id="eng-h" class="block-kicker">§&nbsp;Engineering</h2>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="block-meta">what kept it standing</span>
+      </header>
+      <dl class="rows">
+        {engineering.map((r) => (
+          <div class="row">
+            <dt><em>{r.k}</em></dt>
+            <dd>{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="play-h">
+      <header class="block-head">
+        <span class="dot" aria-hidden="true"></span>
+        <h2 id="play-h" class="block-kicker">§&nbsp;The games</h2>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="block-meta">each one came from a single prompt</span>
+      </header>
+      <ul class="games" role="list">
+        {featured.map((g) => (
+          <li>
+            <a class="game" href={`/fusepad/arcade/play.html?g=${g.id}`}>
+              <video
+                class="game-clip"
+                src={`/fusepad/clips/${g.id}.webm`}
+                poster={`/fusepad/arcade/covers/${g.id}-512.webp`}
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+                data-clip
+              ></video>
+              <span class="game-title">{g.title}</span>
+              <span class="game-meta">built in {g.minutes} min · ${g.usd.toFixed(2)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="case-links">
+        <a href="/fusepad/arcade/">open the arcade: 16 games, playable in the browser <span aria-hidden="true">→</span></a>
+      </p>
+      <p class="fineprint">
+        The games use community coins’ names and mascots as fan-made art. Not affiliated with any of them.
+        Games made by Fusepad’s users aren’t shown.
+      </p>
+    </section>
+
+    <section class="block" aria-labelledby="res-h">
+      <header class="block-head">
+        <span class="dot" aria-hidden="true"></span>
+        <h2 id="res-h" class="block-kicker">§&nbsp;How it ended</h2>
+      </header>
+      <div class="prose">
+        <p>
+          It worked end to end: 19 public games, 284 game runs, 11 coins launched from the app and 5 payments.
+          It didn’t find traction, so I shut it down in December and kept the games.
+        </p>
+      </div>
+    </section>
+
+    <footer class="case-foot">
+      <a class="next-link" href="/work">
+        <span class="next-kicker">next&nbsp;/</span>
+        <span class="next-label">more work</span>
+        <span class="next-arrow" aria-hidden="true">→</span>
+        <span class="key-hint" aria-hidden="true">W</span>
+      </a>
+    </footer>
+  </article>
+</Layout>
+
+<script>
+  // Play a game's clip only while its card is on screen, and never with reduced motion.
+  function wireClips() {
+    const clips = document.querySelectorAll<HTMLVideoElement>('[data-clip]');
+    if (!clips.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    clips.forEach((v) => io.observe(v));
+  }
+  wireClips();
+  document.addEventListener('astro:page-load', wireClips);
+</script>
+
+<style>
+  .case {
+    position: relative;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vh, 5rem) clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 7vh, 6rem);
+    display: grid;
+    row-gap: clamp(2.25rem, 5vh, 4rem);
+  }
+  .case::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 18% 22%, rgb(232 168 58 / 0.05) 0%, transparent 70%),
+      radial-gradient(40% 30% at 82% 88%, rgb(91 168 155 / 0.035) 0%, transparent 70%);
+    z-index: -1;
+  }
+
+  /* meta line + section heads share one look */
+  .meta,
+  .block-head {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-quiet);
+  }
+  .meta {
+    animation: fade-up 380ms cubic-bezier(0.5, 0, 0.2, 1) 80ms both;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-signal);
+    box-shadow: 0 0 8px rgb(91 168 155 / 0.6);
+    animation: pulse-signal 2.4s ease-in-out infinite;
+  }
+  .sep {
+    opacity: 0.5;
+  }
+
+  /* headline */
+  .case-head {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .case-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 7vw, 5.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.015em;
+    display: flex;
+    flex-direction: column;
+  }
+  .case-title .line {
+    display: block;
+    overflow: hidden;
+  }
+  .case-title .line-inner {
+    display: inline-block;
+    transform: translateY(105%);
+    animation: rise 720ms cubic-bezier(0.2, 0.7, 0, 1) both;
+  }
+  .case-title .line:nth-child(1) .line-inner { animation-delay: 180ms; }
+  .case-title .line:nth-child(2) .line-inner { animation-delay: 280ms; }
+  .case-dek {
+    margin: 0;
+    font-size: clamp(1rem, 1.05vw, 1.0625rem);
+    line-height: 1.5;
+    color: var(--color-muted);
+    max-width: 46ch;
+    animation: fade-up 720ms cubic-bezier(0.4, 0, 0.2, 1) 420ms both;
+  }
+  .case-links {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .case-links a {
+    color: var(--color-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-accent-dim);
+    padding-bottom: 2px;
+    transition: border-color 160ms ease;
+  }
+  .case-links a:hover {
+    border-color: var(--color-accent);
+  }
+
+  /* numbers */
+  .stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    animation: fade-up 720ms cubic-bezier(0.4, 0, 0.2, 1) 560ms both;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem 1.2rem 0;
+  }
+  .stat + .stat {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-hairline);
+  }
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 2.9rem);
+    line-height: 1;
+    color: var(--color-fg);
+  }
+  .stat dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-quiet);
+  }
+
+  /* sections */
+  .block {
+    display: grid;
+    gap: 1.4rem;
+    animation: fade-up 720ms cubic-bezier(0.4, 0, 0.2, 1) 700ms both;
+  }
+  .block-kicker {
+    margin: 0;
+    font: inherit;
+    color: var(--color-fg);
+  }
+  .prose {
+    display: grid;
+    gap: 1rem;
+    max-width: 62ch;
+  }
+  .prose p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-fg);
+  }
+
+  /* pipeline */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid var(--color-hairline);
+  }
+  .step {
+    display: grid;
+    align-content: start;
+    gap: 0.55rem;
+    padding: 1.1rem 1.1rem 1.2rem 0;
+  }
+  .step + .step {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--color-hairline);
+  }
+  .step-n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+  }
+  .step-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.8vw, 1.75rem);
+    line-height: 1.05;
+  }
+  .step-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+  .caption,
+  .fineprint {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-quiet);
+    max-width: 80ch;
+  }
+
+  /* engineering rows */
+  .rows {
+    margin: 0;
+    display: grid;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 13rem) 1fr;
+    align-items: baseline;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .row:last-child {
+    border-bottom: none;
+  }
+  .row dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.6vw, 1.6rem);
+    line-height: 1.1;
+  }
+  .row dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-muted);
+    max-width: 70ch;
+  }
+
+  /* games */
+  .games {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .game {
+    display: grid;
+    gap: 0.45rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .game-clip {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-surface);
+    transition:
+      border-color 160ms ease,
+      transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .game:hover .game-clip,
+  .game:focus-visible .game-clip {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .game-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+  .game-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-quiet);
+  }
+
+  /* footer */
+  .case-foot {
+    border-top: 1px solid var(--color-hairline);
+    padding-top: 1.25rem;
+  }
+  .next-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: gap 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .next-kicker { color: var(--color-quiet); letter-spacing: 0.04em; }
+  .next-label { color: var(--color-fg); }
+  .next-arrow {
+    color: var(--color-accent);
+    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .next-link:hover { gap: 1rem; }
+  .next-link:hover .next-arrow { transform: translateX(3px); }
+
+  @media (max-width: 1000px) {
+    .steps { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 2.5rem 8rem 1fr; align-items: baseline; padding: 0.9rem 0; }
+    .step + .step { padding-left: 0; border-left: none; border-top: 1px solid var(--color-hairline); }
+    .games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat + .stat:nth-child(3) { padding-left: 0; border-left: none; }
+    .stat:nth-child(n + 3) { border-top: 1px solid var(--color-hairline); }
+    .step { grid-template-columns: 2rem 1fr; }
+    .step-text { grid-column: 2; }
+    .row { grid-template-columns: 1fr; gap: 0.35rem; }
+    .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @keyframes rise { to { transform: translateY(0); } }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-signal {
+    0%, 100% { box-shadow: 0 0 6px rgb(91 168 155 / 0.45); opacity: 1; }
+    50% { box-shadow: 0 0 12px rgb(91 168 155 / 0.85); opacity: 0.75; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .meta, .case-dek, .stats, .block, .case-title .line-inner, .dot { animation: none; transform: none; opacity: 1; }
+    .game-clip { transition: none; }
+  }
+</style>

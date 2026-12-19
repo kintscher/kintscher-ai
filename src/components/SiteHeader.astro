@@ -3,12 +3,15 @@ const path = Astro.url.pathname;
 
 const items = [
   { href: '/about',   label: 'about',   key: 'A' },
+  { href: '/work',    label: 'work',    key: 'W', also: ['/fusepad'] },
   { href: '/chat',    label: 'chat',    key: 'C' },
-  { href: '/contact', label: 'contact', key: 'X' },
+  // On narrow phones contact gives way to work; it stays in the footer and the menu.
+  { href: '/contact', label: 'contact', key: 'X', narrowHidden: true },
 ];
 
-const isCurrent = (href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+const matches = (href: string) => path === href || path.startsWith(href + '/');
+const isCurrent = (href: string, also: string[] = []) =>
+  href === '/' ? path === '/' : matches(href) || also.some(matches);
 ---
 
 <header class="site-header">
@@ -19,11 +22,11 @@ const isCurrent = (href: string) =>
   <nav aria-label="Primary navigation">
     <ul role="list">
       {items.map((it) => (
-        <li>
+        <li class:list={{ 'narrow-hidden': it.narrowHidden }}>
           <a
             href={it.href}
-            class:list={['nav-link', { current: isCurrent(it.href) }]}
-            aria-current={isCurrent(it.href) ? 'page' : undefined}
+            class:list={['nav-link', { current: isCurrent(it.href, it.also) }]}
+            aria-current={isCurrent(it.href, it.also) ? 'page' : undefined}
           >
             <span>{it.label}</span>
             <span class="key-hint" aria-hidden="true">{it.key}</span>
@@ -175,6 +178,9 @@ const isCurrent = (href: string) =>
     .nav-link::after { display: none; }
     .key-hint { display: none; }
     .nav-link.current::before { display: none; }
+  }
+  @media (max-width: 420px) {
+    nav ul li.narrow-hidden { display: none; }
   }
 
   @media (hover: none) {
