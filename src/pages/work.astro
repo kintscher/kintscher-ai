@@ -1,0 +1,328 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+
+type Link = { href: string; label: string; external?: boolean };
+type Entry = {
+  name: string;
+  kind: string;
+  when: string;
+  text: string;
+  links: Link[];
+  media?: { src: string; alt: string };
+  // Game ids from public/fusepad/arcade/games.json: shown as phones that play their clips.
+  phones?: string[];
+};
+
+const entries: Entry[] = [
+  {
+    name: 'Fusepad',
+    kind: 'AI game builder · solo founder and engineer',
+    when: 'Oct – Dec 2026',
+    text: 'One prompt in, a playable mobile game out in about ten minutes: Claude directs and codes, an image model draws, a robot playtests in a headless browser and an improve pass fixes what it saw. Built in 13 days on Cloudflare Workers, ran for two months, then shut down.',
+    links: [
+      { href: '/fusepad', label: 'read the case study' },
+      { href: '/fusepad/arcade/', label: 'play the games' },
+    ],
+    phones: ['v31-bonk-kaiju', 'wuv8ncg3g3m8', '7nmwk8m4megx'],
+  },
+  {
+    name: 'Unfold',
+    kind: 'open-source UI library for LLM chat',
+    when: 'Dec 2026',
+    text: 'Fourteen animated components that Claude, GPT or Gemini render inside a chat through tool calls, each drawn from the first partial byte of the streamed arguments. TypeScript, Zod, AI SDK and React, tested with Vitest and Playwright.',
+    links: [
+      { href: 'https://unfold.kintscher.ai', label: 'live demo', external: true },
+      { href: 'https://github.com/kintscher/unfold', label: 'github', external: true },
+    ],
+    media: { src: '/work/unfold.gif', alt: 'The Unfold demo answering a question with an animated component' },
+  },
+  {
+    name: 'swiss-rail-mcp',
+    kind: 'MCP server for Swiss public transport',
+    when: '2026',
+    text: 'Twelve tools, three resources and four prompts over Swiss open transport data: timetables, disruptions, station facilities and passenger frequency. No API key needed. Published on PyPI.',
+    links: [
+      { href: 'https://github.com/kintscher/swiss-rail-mcp', label: 'github', external: true },
+      { href: 'https://pypi.org/project/swiss-rail-mcp/', label: 'pypi', external: true },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Work - Yannik Kintscher"
+  description="Side projects by Yannik Kintscher: Fusepad, an AI game builder; Unfold, an open-source UI library for LLM chat; and swiss-rail-mcp."
+  path="/work"
+>
+  <article class="work">
+    <p class="meta">
+      <span class="dot" aria-hidden="true"></span>
+      <span>FILE&nbsp;/&nbsp;work</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>2026</span>
+    </p>
+
+    <header class="work-head">
+      <h1 class="work-title">
+        <span class="line"><span class="line-inner">Built after</span></span>
+        <span class="line"><span class="line-inner"><em>hours.</em></span></span>
+      </h1>
+      <p class="work-dek">
+        Side projects outside the bank. The day job is on the <a href="/about">about</a> page.
+      </p>
+    </header>
+
+    <ol class="entries" role="list">
+      {entries.map((e, i) => (
+        <li class="entry">
+          <div class="entry-text">
+            <p class="entry-n">{String(i + 1).padStart(2, '0')}</p>
+            <h2 class="entry-name">{e.name}</h2>
+            <p class="entry-kind">{e.kind} <span class="sep">/</span> {e.when}</p>
+            <p class="entry-body">{e.text}</p>
+            <p class="entry-links">
+              {e.links.map((l) => (
+                <a href={l.href} {...(l.external ? { rel: 'noopener', target: '_blank' } : {})}>
+                  {l.label}
+                  <span aria-hidden="true">{l.external ? ' ↗' : ' →'}</span>
+                </a>
+              ))}
+            </p>
+          </div>
+          {e.phones && (
+            <a class="entry-media" href={e.links[0].href} tabindex="-1" aria-hidden="true">
+              <span class="media-el phones">
+                {e.phones.map((id, j) => (
+                  <span class:list={['phone', { 'is-center': j === 1 }]}>
+                    <video
+                      src={`/fusepad/clips/${id}.webm`}
+                      poster={`/fusepad/arcade/covers/${id}-512.webp`}
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      data-clip
+                    ></video>
+                  </span>
+                ))}
+              </span>
+            </a>
+          )}
+          {e.media && (
+            <a class="entry-media" href={e.links[0].href} {...(e.links[0].external ? { rel: 'noopener', target: '_blank' } : {})} tabindex="-1" aria-hidden="true">
+              <img src={e.media.src} alt={e.media.alt} loading="lazy" class="media-el" />
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </article>
+</Layout>
+
+<script>
+  function wireClips() {
+    const clips = document.querySelectorAll<HTMLVideoElement>('[data-clip]');
+    if (!clips.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    clips.forEach((v) => io.observe(v));
+  }
+  wireClips();
+  document.addEventListener('astro:page-load', wireClips);
+</script>
+
+<style>
+  .work {
+    position: relative;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vh, 5rem) clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 7vh, 6rem);
+    display: grid;
+    row-gap: clamp(2rem, 4.5vh, 3.5rem);
+  }
+  .work::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(60% 50% at 18% 22%, rgb(232 168 58 / 0.05) 0%, transparent 70%);
+    z-index: -1;
+  }
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-quiet);
+    animation: fade-up 380ms cubic-bezier(0.5, 0, 0.2, 1) 80ms both;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-signal);
+    box-shadow: 0 0 8px rgb(91 168 155 / 0.6);
+  }
+  .sep { opacity: 0.5; }
+
+  .work-head { display: grid; gap: 1rem; }
+  .work-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 7vw, 5.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.015em;
+    display: flex;
+    flex-direction: column;
+  }
+  .work-title .line { display: block; overflow: hidden; }
+  .work-title .line-inner {
+    display: inline-block;
+    transform: translateY(105%);
+    animation: rise 720ms cubic-bezier(0.2, 0.7, 0, 1) both;
+  }
+  .work-title .line:nth-child(1) .line-inner { animation-delay: 180ms; }
+  .work-title .line:nth-child(2) .line-inner { animation-delay: 280ms; }
+  .work-dek {
+    margin: 0;
+    font-size: clamp(1rem, 1.05vw, 1.0625rem);
+    color: var(--color-muted);
+    animation: fade-up 720ms cubic-bezier(0.4, 0, 0.2, 1) 420ms both;
+  }
+  .work-dek a { color: var(--color-fg); text-underline-offset: 3px; text-decoration-color: var(--color-hairline-strong); }
+
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-hairline);
+    animation: fade-up 720ms cubic-bezier(0.4, 0, 0.2, 1) 560ms both;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    padding: clamp(1.75rem, 4vh, 2.75rem) 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .entry:not(:has(.entry-media)) { grid-template-columns: minmax(0, 1fr); }
+  .entry-text { display: grid; gap: 0.6rem; max-width: 60ch; }
+  .entry-n {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+  }
+  .entry-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1;
+  }
+  .entry-kind {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-quiet);
+  }
+  .entry-body { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--color-muted); }
+  .entry-links {
+    margin: 0.4rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .entry-links a {
+    color: var(--color-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-accent-dim);
+    padding-bottom: 2px;
+  }
+  .entry-links a:hover { border-color: var(--color-accent); }
+
+  .entry-media { display: flex; justify-content: center; }
+  .media-el {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-surface);
+  }
+
+  /* Fusepad: three phones on a warm stage, the same shape as the Unfold demo beside it */
+  .phones {
+    position: relative;
+    aspect-ratio: 720 / 468;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5%;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 75% at 50% 105%, rgb(232 168 58 / 0.16) 0%, transparent 70%),
+      radial-gradient(45% 55% at 50% 0%, rgb(91 168 155 / 0.07) 0%, transparent 70%),
+      var(--color-surface);
+  }
+  .phone {
+    flex: none;
+    width: 22%;
+    aspect-ratio: 9 / 16;
+    border-radius: clamp(8px, 1.4vw, 16px);
+    overflow: hidden;
+    border: 1px solid var(--color-hairline-strong);
+    background: #07060c;
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
+    transform: translateY(4%);
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0, 1);
+  }
+  .phone.is-center {
+    width: 26%;
+    transform: translateY(-2%);
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(232 168 58 / 0.18);
+  }
+  .phone video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .entry-media:hover .phone { transform: translateY(1%); }
+  .entry-media:hover .phone.is-center { transform: translateY(-5%); }
+
+  @media (max-width: 820px) {
+    .entry { grid-template-columns: 1fr; }
+    .entry-media { justify-content: flex-start; }
+  }
+
+  @keyframes rise { to { transform: translateY(0); } }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .meta, .work-dek, .entries, .work-title .line-inner { animation: none; transform: none; opacity: 1; }
+    .phone, .phone.is-center { transition: none; }
+  }
+</style>

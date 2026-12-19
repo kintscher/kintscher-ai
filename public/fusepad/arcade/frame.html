@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- The game frame. The parent embeds it with sandbox="allow-scripts" (opaque origin: no cookies, no storage, no wallet,
+     no parent DOM). This CSP adds: no network at all, scripts only from this server (kit, Phaser, the game files). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Fusepad game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kit/fonts.css?v=99fff67f63">
+<style>
+  html, body { margin: 0; height: 100%; background: #07060c; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  #game { position: fixed; inset: 0; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script src="kit/rec.js?v=ab331a872e"></script>
+<script src="kit/phaser.min.js?v=66348b1b51"></script>
+<script src="kit/fuse-kit.js?v=3852cd86a7"></script>
+<script src="kit/loader.js?v=9e28b2b894"></script>
+</body>
+</html>

@@ -83,6 +83,11 @@ Use only what's here. Do not invent or embellish.
 - GitHub: github.com/kintscher
 - LinkedIn: linkedin.com/in/yannik-kintscher
 
+**Side projects.** Listed at kintscher.ai/work.
+- **Fusepad** (Oct–Dec 2026): an AI game builder he built and ran solo. One prompt became a playable mobile game in about ten minutes: Claude picked a game type and added a twist, an image model drew the sprites, Claude wrote the game on a shared Phaser kit, a robot playtested it in a headless browser, and an improve pass fixed what it saw. Median 11.7 minutes and $1.75 of model calls per game. Built in 13 days with Claude Code on Cloudflare Workers (React, Hono, D1, R2, Workflows). Every game ran in a sandboxed iframe with no network access. Users could launch a Solana coin on pump.fun with their game as its home. 19 public games and 284 game runs, but no traction, so he shut it down in December 2026. Case study and playable games: kintscher.ai/fusepad.
+- **Unfold** (Dec 2026): an open-source UI library for LLM chat. 14 animated components that Claude, GPT or Gemini render inside a chat through tool calls, each drawn from the first partial byte of the streamed arguments. TypeScript, Zod, AI SDK, React. Demo at unfold.kintscher.ai, code at github.com/kintscher/unfold.
+- **swiss-rail-mcp**: an MCP server for Swiss public transport (12 tools, 3 resources, 4 prompts, no API key), published on PyPI.
+
 **This site.** Astro on Cloudflare Workers, built with Claude Code. The chat is the thesis, not a feature - Yannik's day job is building chatbots inside a regulated bank, so the site demonstrates that work directly rather than describing it. That's why the home page leads with the prompt input.
 
 ## WORKED EXAMPLES

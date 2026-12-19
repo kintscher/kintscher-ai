@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fusepad Arcade</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { --bg: #0b0a10; --card: #15131d; --line: #2a2636; --text: #f2f0f7; --muted: #9a94ab; --accent: #7c5cff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+  h2 { font-size: 18px; margin: 36px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  a.card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } a.card:hover { transform: none; } }
+  .cover { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; display: block; background: #1d1a27; }
+  .body { padding: 10px 12px 12px; }
+  .title { font-weight: 700; font-size: 15px; }
+  .tag { color: var(--muted); font-size: 13px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .err { color: #ff8f8f; }
+  .back { margin: 0 0 22px; font-size: 14px; color: var(--muted); }
+  .back a { color: var(--muted); text-decoration: none; }
+  .back a:hover { color: var(--text); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="/fusepad">← The Fusepad case study</a> · <a href="/">kintscher.ai</a></p>
+  <h1>Fusepad Arcade</h1>
+  <p class="lead">Games from Fusepad (Oct–Dec 2026), playable here as they ran in production. Each AI-built game came from one prompt: Claude designed and coded it, an image model drew its sprites, and a robot playtested it in a headless browser before it went live. The seeds are the hand-made games the AI started from. Phone-first: on a computer, use the mouse as your finger.</p>
+  <div id="out"></div>
+  <p class="note">Games use community coins’ names and mascots as fan-made art. Not affiliated with any of them.</p>
+</main>
+<script>
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const card = (g) => `<a class="card" href="play.html?g=${encodeURIComponent(g.id)}">
+    <img class="cover" loading="lazy" src="covers/${g.id}-512.webp" onerror="this.onerror=null;this.src='covers/${g.id}.webp'" alt="">
+    <div class="body"><div class="title">${esc(g.title)}</div><div class="tag">${esc(g.tagline)}</div>
+    <div class="meta">${g.kind === 'foundation' ? 'Hand-made seed' : `AI-built · ${g.minutes} min · $${Number(g.usd).toFixed(2)}`}${g.plays ? ` · ${g.plays} runs` : ''}</div></div></a>`;
+  fetch('games.json').then((r) => r.json()).then((games) => {
+    const ai = games.filter((g) => g.kind !== 'foundation'), seeds = games.filter((g) => g.kind === 'foundation');
+    document.getElementById('out').innerHTML =
+      `<h2>AI-built games (${ai.length})</h2><div class="grid">${ai.map(card).join('')}</div>` +
+      `<h2>Hand-made seeds (${seeds.length})</h2><div class="grid">${seeds.map(card).join('')}</div>`;
+  }).catch(() => { document.getElementById('out').innerHTML = '<p class="err">Open this through a local server (see README.md): browsers block games.json on file://.</p>'; });
+</script>
+</body>
+</html>
